@@ -3,7 +3,6 @@
 
 #include <pico/stdlib.h>
 #include <hardware/spi.h>
-#include <stdint.h>
 
 // Hardware defs
 #define LSM_PIN_INT1 18
