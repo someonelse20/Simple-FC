@@ -26,8 +26,8 @@ bool MMC5983MA_check_id();
 
 void MMC5983MA_reset();
 
+void MMC5983MA_set_BW(uint8_t BW);
 void MMC5983MA_set_ODR(uint8_t ODR);
-void MMC5983MA_set_scale(uint8_t scale);
 
 void MMC5983MA_int_handler(uint gpio, uint32_t events);
 
