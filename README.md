@@ -1,7 +1,7 @@
 # Simple-FC
 ![3D](images/3d-final.png)
 
-A RP2350 based flight controller with a 10-axis IMU. This board is designed to be used for drones and had four PWM outputs to control ESCs as well as UART and I2C to communicate with other boards.
+A RP2350 based flight controller with a 10-axis IMU. This board is designed to be used for drones and had four PWM outputs to control ESCs as well as UART and I2C to communicate with other boards. I made this as another part of my project to make a drone from stratch. It has enough sensors to calculate attitude, heading, and altitude and has a Micro SD slot for data logging. It has a buck-boost regulator to accept a wide input voltage and to power other boards connected to it. The firmware it still a work in progress.
 
 ## Overview
 - **MCU**: RP2350
