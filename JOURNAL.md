@@ -197,7 +197,7 @@ I got feedback for this project to reorganize the files and write firmware. I mo
 While I've been waiting for feedback, I started writing the firmware drivers for the sensors. I decided to write my own drivers so I can read from the sensors as fast as possible and to learn more about how the chips work. I started with the LSM6DSM. I started with the example spi code for the mcu. I went back and forth on weather to put the actual spi code into its own seperate file or put it in each driver. I eventually settled on to have the functions in each of the drivers because otherwise they would need to take in a bunch of extra arguments. After that I went on to the part I least understood, writing setting to registers. I eventually got something that hopefully works with lots of bitwise operators to edit specific bits in a byte. 
 
 
-```
+```c
 static void write_mask(uint8_t reg, uint8_t value, uint8_t mask) {
 	uint8_t buf = 0x00;
 
