@@ -62,7 +62,7 @@ I went to start routing up the RP2350 and started with the power circuit. After 
 
 ![Power reference circuit](images/power_ref_circuit.png)
 
-The default kicad symbol was making it confusing so I changed it to be closer to the datasheet.
+The default kicad symbol was making it confusing so I edited the symbol and grouped the power pins together to be closer to the datasheet.
 ![MCU power circuit](images/MCU_power_circuit-1.png)
 
 I also changed the regulator circuit to a pull down resistor so it defaults to low power mode but can be toggled with a gpio.
@@ -96,7 +96,7 @@ The flight controller needs pinouts so it can communicate with other boards. I a
 
 # October 10: Drafted PCB layout
 
-I added footprints to everything and opened up the pcb editor. I first tried making the headers jst but it wouldn't fit on the board well and I would have to put things on both sides.
+I added footprints to everything and opened up the pcb editor I started with the mcu in the middle and the external connections on the outside. I first tried making the headers jst but it wouldn't fit on the board well and I would have to put things on both sides.
 
 ![PCB layout 1](images/pcb-1.png)
 
@@ -158,7 +158,7 @@ To pretty up the board I went around and found the 3d files for all the componen
 
 ![Micro SD PCB](images/microsd_pcb-1.png)
 
-I then added nice silkscreen labels to all the pin headers. 
+I then added nice silkscreen labels to all the pin headers. I tried adding nice boxes to the headers to make it more clear.
 
 ![3D back](images/3d-1.png)
 
@@ -174,7 +174,7 @@ Here's the full 3D render:
 
 # October 13: Got project ready to ship
 
-To get this ready to ship I started making the BOM. For this I went to the symbol fields spreadsheet in kicad and digikey and copied the part name into the spreadsheet. This was pretty tedious but I got it all done. I then wrote up a readme with what this project is and how it works and grabbed some screenshots for images.
+To get this ready to ship I started making the BOM. For this I went to the symbol fields spreadsheet in kicad and digikey and copied the part name into the spreadsheet. For some of the parts like resistors and capacitors I rounded up the quantity to 10 or so. This was because the price was about the same or in some cases even cheaper. This was pretty tedious but I got it all done. I then wrote up a readme with what this project is and how it works and grabbed some screenshots for images.
 
 ![readme file](images/readme.png)
 
@@ -184,7 +184,7 @@ Now it's ready to ship!
 
 # November 9: Wrote firmware
 
-I got feedback for this project to reorganize the files and write firmware. I moved the kicad files into their own folder. I decided to try my hand at writing the firmware in rust. I found a rust library for the RP2350 and copied their template. I don't really know rust and I tried using this as an excuse to learn it. But I ran into so many problems I gave up on writing it in rust and started in c. This didn't take me nearly as long and I wrote up some code which will check the device id of the IMU and blink the led if it isn't right and will keep the led on if it is correct. Here's a picture of the new file structure because pictures of code is boring.
+I got feedback for this project to reorganize the files and write firmware. I moved the kicad files into their own folder. I decided to try my hand at writing the firmware in rust. I found a rust library for the RP2350 and copied their template. I don't really know rust and I tried using this as an excuse to learn it. But I ran into so many problems on getting it to compile. I gave up on writing it in rust and started in c. This didn't take me nearly as long and I wrote up some code which will check the device id of the IMU and blink the led if it isn't right and will keep the led on if it is correct. Here's a picture of the new file structure because pictures of code are boring.
 
 ![File structure](images/folder_tree.png)
 
@@ -194,7 +194,7 @@ I got feedback for this project to reorganize the files and write firmware. I mo
 
 ## LSM6DSM Driver
 
-While I've been waiting for feedback, I started writing the firmware drivers for the sensors. I decided to write my own drivers so I can read from the sensors as fast as possible and to learn more about how the chips work. I started with the LSM6DSM. I started with the example spi code for the mcu. I went back and forth on weather to put the actual spi code into its own seperate file or put it in each driver. I eventually settled on to have the functions in each of the drivers because otherwise they would need to take in a bunch of extra arguments. After that I went on to the part I least understood, writing setting to registers. I eventually got something that hopefully works with lots of bitwise operators to edit specific bits in a byte. 
+While I've been waiting for feedback, I started writing the firmware drivers for the sensors. I decided to write my own drivers so I can read from the sensors as fast as possible and to learn more about how the chips work. I started with the LSM6DSM. I started with the example spi code for the mcu. I went back and forth on weather to put the actual spi code into its own separate file or put it in each driver. I eventually settled on to have the functions in each of the drivers because otherwise they would need to take in a bunch of extra arguments. After that I went on to the part I least understood, writing setting to registers. I eventually got something that hopefully works with lots of bitwise operators to edit specific bits in a byte. 
 
 
 ```c
@@ -206,11 +206,11 @@ static void write_mask(uint8_t reg, uint8_t value, uint8_t mask) {
 	buf &= ~mask; // Clear out the bits I want to change
 	buf |= value; // Write the new bits
 
-	write_reg(reg, buf); // Write the new reguster
+	write_reg(reg, buf); // Write the new register
 }
 ```
 
-To read the actual data I chose to use the FIFO so the sensor collects all the data into a single buffer, then sends an interrupt to the mcu, which then reads all the data at once. I set it up so that it reads the data after each interrupt and saves it to memory. Then when the rest of the code needs the data, it will just read the memory rather than poll the sensor each time. That way the sensor can be read as fast as possible without having to wait for the flight controller logic, and vise versa.
+To read the actual data I chose to use the FIFO so the sensor collects all the data into a single buffer, then sends an interrupt to the mcu, which then reads all the data at once. I set it up so that it reads the data after each interrupt and saves it to memory. Then when the rest of the code needs the data, it will just read the memory rather than poll the sensor each time. That way the sensor can be read as fast as possible without having to wait for the flight controller logic, and vice versa.
 
 ## MMC5983MA Driver
 
@@ -218,7 +218,7 @@ After writing the LSM6DSM driver I went on to writing the magnetic sensor driver
 
 ## BMP384 Driver
 
-I started working on the BMP384 driver after the MMC5983MA driver. Again I copied the common functions I needed. I still think I should have seperate spi functions, but I might move the register functions to a common file because they don't change between drivers. For the BMP384 I decided against using the FIFO for now because reading the datasheet it seems more complicated. I may go back on this later. I finished the function to poll the sensor but stopped there for now. It still needs the code to set settings and run on interrupts. The datasheet also inclues example code to compensate the temperature and pressure which I will use.
+I started working on the BMP384 driver after the MMC5983MA driver. Again I copied the common functions I needed. I still think I should have separate spi functions, but I might move the register functions to a common file because they don't change between drivers. For the BMP384 I decided against using the FIFO for now because reading the datasheet it seems more complicated. I may go back on this later. I finished the function to poll the sensor but stopped there for now. It still needs the code to set settings and run on interrupts. The datasheet also includes example code to compensate the temperature and pressure which I will use.
 
 ![Temp comp example](images/bmp_datasheet-1.png)
 
