@@ -190,3 +190,37 @@ I got feedback for this project to reorganize the files and write firmware. I mo
 
 **Total time spent: 3 hours**
 
+# November 30: Wrote sensor drivers
+
+## LSM6DSM Driver
+
+While I've been waiting for feedback, I started writing the firmware drivers for the sensors. I decided to write my own drivers so I can read from the sensors as fast as possible and to learn more about how the chips work. I started with the LSM6DSM. I started with the example spi code for the mcu. I went back and forth on weather to put the actual spi code into its own seperate file or put it in each driver. I eventually settled on to have the functions in each of the drivers because otherwise they would need to take in a bunch of extra arguments. After that I went on to the part I least understood, writing setting to registers. I eventually got something that hopefully works with lots of bitwise operators to edit specific bits in a byte. 
+
+
+```
+static void write_mask(uint8_t reg, uint8_t value, uint8_t mask) {
+	uint8_t buf = 0x00;
+
+	read_regs(reg, &buf, 1); // Read the register as it is
+
+	buf &= ~mask; // Clear out the bits I want to change
+	buf |= value; // Write the new bits
+
+	write_reg(reg, buf); // Write the new reguster
+}
+```
+
+To read the actual data I chose to use the FIFO so the sensor collects all the data into a single buffer, then sends an interrupt to the mcu, which then reads all the data at once. I set it up so that it reads the data after each interrupt and saves it to memory. Then when the rest of the code needs the data, it will just read the memory rather than poll the sensor each time. That way the sensor can be read as fast as possible without having to wait for the flight controller logic, and vise versa.
+
+## MMC5983MA Driver
+
+After writing the LSM6DSM driver I went on to writing the magnetic sensor driver. I have already modified someonelse's driver for this chip, but for an STM32. I used that driver for a reference and I copied the functions for spi and register operations. From there it was similar to the other driver. The MMC5983MA doesn't have a FIFO so I just poll it when the mcu gets an interrupt for new data. It runs on interrupts and saves the data to memory the same way as the LSM6DSM driver.
+
+## BMP384 Driver
+
+I started working on the BMP384 driver after the MMC5983MA driver. Again I copied the common functions I needed. I still think I should have seperate spi functions, but I might move the register functions to a common file because they don't change between drivers. For the BMP384 I decided against using the FIFO for now because reading the datasheet it seems more complicated. I may go back on this later. I finished the function to poll the sensor but stopped there for now. It still needs the code to set settings and run on interrupts. The datasheet also inclues example code to compensate the temperature and pressure which I will use.
+
+![Temp comp example](images/bmp_datasheet-1.png)
+
+**Total time spent: 5 hours**
+
