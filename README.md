@@ -26,14 +26,14 @@ A RP2350 based flight controller with a 10-axis IMU. This board is designed to b
 ## BOM
 The full BOM is located in production/BOM.csv and production/DigiKeyBOM.csv is for ordering the parts from DikiKey. Alternatively the DigiKey BOM can be found [here](https://www.digikey.com/en/mylists/list/84RC15SOU8).
 
-| Item                   | Price  | Notes                                 |
-|------------------------|--------|---------------------------------------|
-| DigiKey Parts          | 36.46  | -                                     |
-| DigiKey Shipping       | 8.49   | UPS Ground                            | 
-| DigiKey Tax/Tarrif     | ~8.64  | Estimate                              | 
-| JLCPCB PCB Fabrication | 8.00   | Includes Coupon                       |
-| JLCPCB PCB Stencil     | 3.10   | -                                     |
-| JLCPCB Shipping        | ~11.70 | Global Standard Direct Line, Estimate |
+| Item                   | Price   | Notes                                 |
+|------------------------|---------|---------------------------------------|
+| DigiKey Parts          |  36.46  | -                                     |
+| DigiKey Shipping       |  8.49   | UPS Ground                            | 
+| DigiKey Tax/Tarrif     | ~8.64   | Estimate                              | 
+| JLCPCB PCB Fabrication |  8.00   | Includes Coupon                       |
+| JLCPCB PCB Stencil     |  3.10   | -                                     |
+| JLCPCB Shipping        | ~11.70  | Global Standard Direct Line, Estimate |
 
 ### Total: ~$76.39
 
