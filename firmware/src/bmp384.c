@@ -95,8 +95,12 @@ static void read_regs(uint8_t reg, uint8_t *buf, uint16_t len) {
 	gpio_put(BMP_PIN_CS, 0);
 }
 
-static float press_comp(uint32_t temp_raw);
-static float temp_comp(uint32_t press_raw);
+static float press_comp(uint32_t temp_raw) {
+	/* This algorithm is from Appendix 9 in the BMP384 datasheet. */
+}
+static float temp_comp(uint32_t press_raw) {
+	/* This algorithm is from Appendix 9 in the BMP384 datasheet. */
+}
 
 static void set_conf() {
 
