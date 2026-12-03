@@ -2,6 +2,7 @@
 #include <hardware/spi.h>
 #include <pico/stdlib.h>
 #include <pico/time.h>
+#include <stdint.h>
 
 #include "bmp384_regs.h"
 #include "bmp384.h"
@@ -12,9 +13,28 @@
 static float press;
 static float temp;
 
+struct {
+	float par_t1;
+	float par_t2;
+	float par_t3;
+
+	float par_p1;
+	float par_p2;
+	float par_p3;
+	float par_p4;
+	float par_p5;
+	float par_p6;
+	float par_p7;
+	float par_p8;
+	float par_p9;
+	float par_p10;
+	float par_p11;
+} calib_data;
+
 static void write_reg(uint8_t reg, uint8_t buf);
 static void write_mask(uint8_t reg, uint8_t value, uint8_t mask);
 static void read_regs(uint8_t reg, uint8_t *buf, uint16_t len);
+static void read_calib_data();
 static float press_comp(uint32_t temp_raw);
 static float temp_comp(uint32_t press_raw);
 static void set_conf();
@@ -95,11 +115,65 @@ static void read_regs(uint8_t reg, uint8_t *buf, uint16_t len) {
 	gpio_put(BMP_PIN_CS, 0);
 }
 
+static void read_calib_data() {
+	uint8_t buf[2];
+
+	/* These datatypes are from section 3.11 in the BMP384 datasheet */
+
+	read_regs(NVM_PAR_T1_REG, buf, 2);
+	uint16_t nvm_par_t1  = (uint16_t)(buf[1] >> 8) | buf[0];
+
+	read_regs(NVM_PAR_T2_REG, buf, 2);
+	uint16_t nvm_par_t2  = (int16_t)(buf[1] >> 8) | buf[0];
+
+	read_regs(NVM_PAR_T3_REG, buf, 1);
+	int8_t   nvm_par_t3  = (int8_t)buf[0];
+
+
+	read_regs(NVM_PAR_P1_REG, buf, 2);
+	int16_t  nvm_par_p1  = (int16_t)(buf[1] >> 8) | buf[0];
+
+	read_regs(NVM_PAR_P2_REG, buf, 2);
+	int16_t  nvm_par_p2  = (int16_t)(buf[1] >> 8) | buf[0];
+
+	read_regs(NVM_PAR_P3_REG, buf, 1);
+	int8_t   nvm_par_p3  = (int8_t)buf[0];
+
+	read_regs(NVM_PAR_P4_REG, buf, 1);
+	int8_t   nvm_par_p4  = (int8_t)buf[0];
+
+	read_regs(NVM_PAR_P5_REG, buf, 2);
+	uint16_t nvm_par_p5  = (int16_t)(buf[1] >> 8) | buf[0];
+
+	read_regs(NVM_PAR_P6_REG, buf, 2);
+	uint16_t nvm_par_p6  = (int16_t)(buf[1] >> 8) | buf[0];
+
+	read_regs(NVM_PAR_P7_REG, buf, 1);
+	int8_t   nvm_par_p7  = (int8_t)buf[0];
+
+	read_regs(NVM_PAR_P8_REG, buf, 1);
+	int8_t   nvm_par_p8  = (int8_t)buf[0];
+
+	read_regs(NVM_PAR_P9_REG, buf, 2);
+	int16_t  nvm_par_p9  = (int16_t)(buf[1] >> 8) | buf[0];
+
+	read_regs(NVM_PAR_P10_REG, buf, 1);
+	int8_t   nvm_par_p10 = (int8_t)buf[0];
+
+	read_regs(NVM_PAR_P11_REG, buf, 1);
+	int8_t   nvm_par_p11 = (int8_t)buf[0];
+
+	calib_data.par_t1  = (float)(nvm_par_t1 << 8);
+	calib_data.par_t2  = (float)(nvm_par_t2 >> 30);
+	calib_data.par_t3  = (float)(nvm_par_t3 >> 48);
+
+}
+
 static float press_comp(uint32_t temp_raw) {
-	/* This algorithm is from Appendix 9 in the BMP384 datasheet. */
+	/* This algorithm is from Appendix 9 in the BMP384 datasheet */
 }
 static float temp_comp(uint32_t press_raw) {
-	/* This algorithm is from Appendix 9 in the BMP384 datasheet. */
+	/* This algorithm is from Appendix 9 in the BMP384 datasheet */
 }
 
 static void set_conf() {
