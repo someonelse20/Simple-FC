@@ -14,21 +14,21 @@ static float press;
 static float temp;
 
 struct {
-	float par_t1;
-	float par_t2;
-	float par_t3;
+	uint16_t par_t1;
+	uint16_t par_t2;
+	int8_t   par_t3;
 
-	float par_p1;
-	float par_p2;
-	float par_p3;
-	float par_p4;
-	float par_p5;
-	float par_p6;
-	float par_p7;
-	float par_p8;
-	float par_p9;
-	float par_p10;
-	float par_p11;
+	int16_t  par_p1;
+	int16_t  par_p2;
+	int8_t   par_p3;
+	int8_t   par_p4;
+	uint16_t par_p5;
+	uint16_t par_p6;
+	int8_t   par_p7;
+	int8_t   par_p8;
+	int16_t  par_p9;
+	int8_t   par_p10;
+	int8_t   par_p11;
 } calib_data;
 
 static void write_reg(uint8_t reg, uint8_t buf);
@@ -121,52 +121,47 @@ static void read_calib_data() {
 	/* These datatypes are from section 3.11 in the BMP384 datasheet */
 
 	read_regs(NVM_PAR_T1_REG, buf, 2);
-	uint16_t nvm_par_t1  = (uint16_t)(buf[1] >> 8) | buf[0];
+	calib_data.par_t1  = (uint16_t)(buf[1] >> 8) | buf[0];
 
 	read_regs(NVM_PAR_T2_REG, buf, 2);
-	uint16_t nvm_par_t2  = (int16_t)(buf[1] >> 8) | buf[0];
+	calib_data.par_t2  = (int16_t)(buf[1] >> 8) | buf[0];
 
 	read_regs(NVM_PAR_T3_REG, buf, 1);
-	int8_t   nvm_par_t3  = (int8_t)buf[0];
+	calib_data.par_t3  = (int8_t)buf[0];
 
 
 	read_regs(NVM_PAR_P1_REG, buf, 2);
-	int16_t  nvm_par_p1  = (int16_t)(buf[1] >> 8) | buf[0];
+	calib_data.par_p1  = (int16_t)(buf[1] >> 8) | buf[0];
 
 	read_regs(NVM_PAR_P2_REG, buf, 2);
-	int16_t  nvm_par_p2  = (int16_t)(buf[1] >> 8) | buf[0];
+	calib_data.par_p2  = (int16_t)(buf[1] >> 8) | buf[0];
 
 	read_regs(NVM_PAR_P3_REG, buf, 1);
-	int8_t   nvm_par_p3  = (int8_t)buf[0];
+	calib_data.par_p3  = (int8_t)buf[0];
 
 	read_regs(NVM_PAR_P4_REG, buf, 1);
-	int8_t   nvm_par_p4  = (int8_t)buf[0];
+	calib_data.par_p4  = (int8_t)buf[0];
 
 	read_regs(NVM_PAR_P5_REG, buf, 2);
-	uint16_t nvm_par_p5  = (int16_t)(buf[1] >> 8) | buf[0];
+	calib_data.par_p5  = (int16_t)(buf[1] >> 8) | buf[0];
 
 	read_regs(NVM_PAR_P6_REG, buf, 2);
-	uint16_t nvm_par_p6  = (int16_t)(buf[1] >> 8) | buf[0];
+	calib_data.par_p6  = (int16_t)(buf[1] >> 8) | buf[0];
 
 	read_regs(NVM_PAR_P7_REG, buf, 1);
-	int8_t   nvm_par_p7  = (int8_t)buf[0];
+	calib_data.par_p7  = (int8_t)buf[0];
 
 	read_regs(NVM_PAR_P8_REG, buf, 1);
-	int8_t   nvm_par_p8  = (int8_t)buf[0];
+	calib_data.par_p8  = (int8_t)buf[0];
 
 	read_regs(NVM_PAR_P9_REG, buf, 2);
-	int16_t  nvm_par_p9  = (int16_t)(buf[1] >> 8) | buf[0];
+	calib_data.par_p9  = (int16_t)(buf[1] >> 8) | buf[0];
 
 	read_regs(NVM_PAR_P10_REG, buf, 1);
-	int8_t   nvm_par_p10 = (int8_t)buf[0];
+	calib_data.par_p10 = (int8_t)buf[0];
 
 	read_regs(NVM_PAR_P11_REG, buf, 1);
-	int8_t   nvm_par_p11 = (int8_t)buf[0];
-
-	calib_data.par_t1  = (float)(nvm_par_t1 << 8);
-	calib_data.par_t2  = (float)(nvm_par_t2 >> 30);
-	calib_data.par_t3  = (float)(nvm_par_t3 >> 48);
-
+	calib_data.par_p11 = (int8_t)buf[0];
 }
 
 static float press_comp(uint32_t temp_raw) {
