@@ -20,8 +20,8 @@ void BMP384_int_handler(uint gpio, uint32_t events);
 
 void BMP384_poll();
 
-float *BMP384_get_press();
-float *BMP384_get_temp();
+float BMP384_get_press();
+float BMP384_get_temp();
 
 
 #endif

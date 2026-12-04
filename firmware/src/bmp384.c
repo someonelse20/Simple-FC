@@ -82,9 +82,13 @@ void BMP384_poll() {
 	press = press_comp(temp_raw);
 }
 
-float *BMP384_get_press();
+float BMP384_get_press() {
+	return press;
+}
 
-float *BMP384_get_temp();
+float BMP384_get_temp() {
+	return temp;
+}
 
 static void write_reg(uint8_t reg, uint8_t buf) {
 	reg |= WRITE_BIT;
