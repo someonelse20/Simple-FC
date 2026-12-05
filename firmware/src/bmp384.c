@@ -36,6 +36,8 @@ struct {
 static void write_reg(uint8_t reg, uint8_t buf);
 static void write_mask(uint8_t reg, uint8_t value, uint8_t mask);
 static void read_regs(uint8_t reg, uint8_t *buf, uint16_t len);
+static void read_fifo(int32_t temp, int32_t press);
+static void flush_fifo();
 static void read_calib_data();
 static float press_comp(uint32_t temp_raw);
 static float temp_comp(uint32_t press_raw);
@@ -66,17 +68,10 @@ void BMP384_set_scale(uint8_t scale);
 void BMP384_int_handler(uint gpio, uint32_t events);
 
 void BMP384_poll() {
-	uint32_t press_raw;
 	uint32_t temp_raw;
-	uint8_t buf[6];
+	uint32_t press_raw;
 
-	read_regs(DATA0, buf, 6);
-
-	press_raw = (buf[1] >> 8) | buf[0];
-	press_raw = (buf[2] >> 8) | buf[1];
-
-	temp_raw = (buf[4] >> 8) | buf[3];
-	temp_raw = (buf[5] >> 8) | buf[4];
+	read_fifo(temp_raw, press_raw);
 
 	press = press_comp(press_raw);
 	press = press_comp(temp_raw);
@@ -119,6 +114,24 @@ static void read_regs(uint8_t reg, uint8_t *buf, uint16_t len) {
 	sleep_ms(SPI_DELAY);
 	spi_read_blocking(SPI_BUS, 0, buf, len);
 	gpio_put(BMP_PIN_CS, 0);
+}
+
+static void read_fifo(int32_t temp, int32_t press) {
+	uint8_t buf[7];
+
+	read_regs(FIFO_DATA, buf, 7); // One extra header byte
+
+	press = (buf[2] >> 8) | buf[1];
+	press = (buf[3] >> 8) | buf[2];
+
+	temp = (buf[5] >> 8) | buf[4];
+	temp = (buf[6] >> 8) | buf[5];
+
+	flush_fifo();
+}
+
+static void flush_fifo() {
+
 }
 
 static void read_calib_data() {
@@ -232,6 +245,21 @@ static float press_comp(uint32_t press_raw) {
 }
 
 static void set_conf() {
+	uint8_t buf;
 
+	// Set FIFO watermark to 6 bytes
+	write_reg(FIFO_WTM0, 0x06);
+
+	// Enable FIFO
+	write_reg(FIFO_CONF1, 0b00011011);
+
+	// Set FIFO subsampleing to 1 and save filtered data
+	write_reg(FIFO_CONF2, 0b00000100);
+
+	// Set INT to FIFO watermark
+	write_reg(INT_CTRL, 0b00001010);
+
+	// Enable press/temp sensor and set normal mode
+	write_reg(PWR_CTRL, 0b00110011);
 }
 
